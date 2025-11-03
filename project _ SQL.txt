@@ -1,0 +1,251 @@
+System Design
+
+Tables
+•	Users Table – Contains users’ information their names, emails and address.
+•	Restaurant Table – Contains information about hotels like name, location and rating.
+•	Order Table – Contains information about orders placed by customers.
+•	Delivery Table – Contains information about delivery staff and status updates.
+•	Payments Table – Contains information about Payments done by users.
+•	Menu Table – Contains information about the menu items. 
+
+ER Diagram (Conceptual Overview)
+
+Entities:
+•	Users – (UserID,  Name,  Email,  Phone,  Address)
+•	Restaurants – (RestaurantID, Name, Location, Phone, Rating)
+•	Order – (OrderID, UserID, RestaurantsID, OrderDate, TotalAmount, Status)
+•	Delivery – (DeliveryID, OrdeID, DeliveryPerson, DeliveryStaus, EstimatedTime)
+•	Payment – (PaymentID, OrderID, Amount, PaymentMethod, PaymentStatus)
+•	Menu – (menu_id , restaurant_id , item_name , description , price )
+
+Relationships:
+•	User’s places orders (One to Many).
+•	Each order for a specific restaurant (Many to One).
+•	Each order has one payment (One to One).
+•	Each order assigned to a delivery (One to One).
+
+
+
+Implementation Steps
+
+Creating tables:
+
+users table 
+
+CREATE TABLE users (
+  UserID INT NOT NULL,
+  Name VARCHAR(100),
+  Email VARCHAR(100),
+  Phone VARCHAR(15),
+  Address VARCHAR(255),
+  PRIMARY KEY (UserID)
+);
+
+restaurants table
+
+CREATE TABLE restaurants (
+  RestaurantID INT NOT NULL,
+  Name VARCHAR(100),
+  Location VARCHAR(100),
+  Phone VARCHAR(15),
+  Rating DECIMAL(2,1),
+  PRIMARY KEY (RestaurantID)
+);
+
+orders table
+
+CREATE TABLE orders (
+  OrderID PRIMARY KEY,
+  UserID INT NOT NULL,
+  RestaurantID INT NOT NULL,
+  OrderDate DATE DEFAULT (CURDATE()),
+  Amount DECIMAL(10,2) NOT NULL,
+  Status VARCHAR(50) NOT NULL,
+  FORIGN KEY (UserID) REFERENCES users(UserID),
+  FOREGN KEY RestausantID REFERENCES restaurants (RestaurantID);
+
+menu table
+
+CREATE TABLE menu (
+  menu_id INT NOT NULL AUTO_INCREMENT,
+  restaurant_id INT NOT NULL,
+  item_name VARCHAR(100) NOT NULL,
+  description TEXT,
+  price DECIMAL(8,2) NOT NULL,
+  PRIMARY KEY (menu_id),
+  FORIGN KEY (restaurant_id) REFERENCES restaurants(RestaurantID)
+);
+
+delivery table
+
+CREATE TABLE delivery (
+  DeliveryID INT NOT NULL,
+  OrderID INT NOT NULL,
+  DeliveryPerson VARCHAR(100) NOT NULL,
+  Status VARCHAR(50) NOT NULL,
+  EstimatedTime VARCHAR(20),
+  PRIMARY KEY (DeliveryID),
+  FOREIGN KEY (OrderID) REFERENCES orders(OrderID)
+);
+ 
+payments table
+
+CREATE TABLE payments (
+  PaymentID INT NOT NULL,
+  OrderID INT NOT NULL,
+  Amount DECIMAL(10,2) NOT NULL,
+  PaymentMethod VARCHAR(50) NOT NULL,
+  PaymentStatus VARCHAR(50) NOT NULL,
+  PRIMARY KEY (PaymentID),
+  KEY idx_order (OrderID),
+  FOREIGN KEY (OrderID) REFERENCES orders(OrderID)
+);
+
+Inserting data into tables
+
+insert into users table
+INSERT INTO users (UserID, Name, Email, Phone, Address) VALUES
+(1, ‘Anshu’, ‘anshu123@gmail.com’, ‘9876543210’, ‘23 MG Road, Delhi’),
+(2, ‘Armaan’, ‘armaan567@yahoo.com’, ‘9812233445’, ‘11 Park Street, Kolkata’),
+(3, ‘Bunny’, ‘bunny456@outlook.com’, ‘9900123456’, ‘54 Civil Lines, Jaipur’),
+(4, ‘Manvi’, ‘manvi986@gmail.com’, ‘9922113344’, ‘45 Baner Road, Pune’),
+(5, ‘Lovanaya’, ‘lovanaya305@gmail.com’, ‘9788899001’, ‘78 Sector 15, Chandigarh’),
+(6, ‘Harry’, ‘harry987@gmail.com’, ‘9876538716’, ‘63 Sector, Mohali’),
+(7, ‘Harman’, ‘harman348@outlook.com’, ‘9715486289’, ‘5 Street Sekha Road, Barnala’);
+
+Insert into restaurants table
+INSERT INTO restaurants (RestaurantID, Name, Location, Phone, Rating) VALUES
+(101, ‘Gajal Hotel’, ‘Delhi’, ‘0112345678’, 4.5),
+(102, ‘Visit Hotel’, ‘Kolkata’, ‘0335566778’, 4.2),
+(103, ‘Hotel Royal’, ‘Jaipur’, ‘0141122233’, 4.0),
+(104, ‘Crown Plaza’, ‘Pune’, ‘0206677889’, 4.7),
+(105, ‘Desi Zaika’, ‘Chandigarh’, ‘0172445566’, 4.3),
+(106, ‘Hariyali Hotel’, ‘Mohali’, ‘06573898746’, 5.0),
+(107, ‘Hotel A9’, ‘Barnala’, ‘0268964387’, 4.5);
+
+Insert into orders table
+INSERT INTO orders (OrderID, UserID, RestaurantID, OrderDate, Amount, Status) VALUES
+(5001, 1, 101, ‘2025-10-20’, 850.00, ‘Delivered’),
+(5002, 2, 102, ‘2025-10-21’, 620.00, ‘Pending’),
+(5003, 3, 102, ‘2025-10-19’, 910.00, ‘Delivered’),
+(5004, 4, 104, ‘2025-10-20’, 740.00, ‘Out for Delivery’),
+(5005, 5, 101, ‘2025-10-21’, 560.00, ‘Delivered’),
+(5006, 6, 106, ‘2025-10-19’, 690.00, ‘Delivered’),
+(5007, 7, 107, ‘2025-10-20’, 480.00, ‘Out for Delivery’),
+(5008, 3, 102, ‘2025-10-19’, 760.00, ‘Pending’),
+(5009, 5, 107, ‘2025-10-21’, 930.00, ‘Out for Delivery’),
+(5010, 7, 105, ‘2025-10-20’, 860.00, ‘Delivered’);
+
+Insert into menu table
+INSERT INTO menu (menu_id, restaurant_id, item_name, description, price) VALUES
+(1, 101, ‘Classic Cheeseburger’, ‘Juicy grilled beef patty with cheddar cheese, lettuce, tomato, and special sauce.’, 90.00),
+(2, 102, ‘Crispy Chicken Sandwich’, ‘Fried chicken breast with lettuce, pickles, and mayo on a brioche bun.’, 150.00),
+(3, 102, ‘French Fries’, ‘Golden and crispy potato fries served with ketchup.’, 120.00),
+(4, 105, ‘Margherita Pizza’, ‘Traditional Italian pizza topped with tomato sauce, mozzarella, and basil.’, 300.00),
+(5, 107, ‘Veggie Delight Pizza’, ‘Loaded with mushrooms, onions, bell peppers, and olives.’, 250.00),
+(6, 104, ‘Garlic Bread’, ‘Freshly baked bread brushed with garlic butter.’, 90.00),
+(7, 103, ‘Chicken Alfredo Pasta’, ‘Creamy Alfredo sauce with grilled chicken over fettuccine pasta.’, 280.00),
+(8, 105, ‘Caesar Salad’, ‘Crisp romaine lettuce with Caesar dressing, croutons, and parmesan.’, 180.00),
+(9, 103, ‘Tandoori Chicken’, ‘Tender chicken marinated in yogurt and Indian spices, grilled to perfection.’, 550.00),
+(10, 106, ‘Butter Naan’, ‘Soft Indian bread brushed with melted butter.’, 100.00);
+
+Insert into delivery table
+INSERT INTO delivery (DeliveryID, OrderID, DeliveryPerson, Status, EstimatedTime) VALUES
+(9001, 5001, ‘Amit Kumar’, ‘Delivered’, ‘30 mins’),
+(9002, 5002, ‘Suresh Rana’, ‘In Transit’, ‘20 mins’),
+(9003, 5003, ‘Pooja Das’, ‘Delivered’, ‘25 mins’),
+(9004, 5004, ‘Karan Patel’, ‘Out for Delivery’, ‘15 mins’),
+(9005, 5005, ‘Rakesh Singh’, ‘Delivered’, ‘35 mins’),
+(9006, 5006, ‘Ram Kumar’, ‘Delivered’, ‘26 mins’),
+(9007, 5007, ‘Ravi Kumar’, ‘Out for Delivery’, ‘32 mins’),
+(9008, 5008, ‘Mukesh Kumar’, ‘In Transmit’, ‘27 mins’),
+(9009, 5009, ‘Prakash Rao’, ‘Out for Delivery’, ‘35 mins’),
+(9010, 5010, ‘Shankar Sharma’, ‘Delivered’, ‘20 mins’);
+
+
+Insert into payments table
+INSERT INTO payments (PaymentID, OrderID, Amount, PaymentMethod, PaymentStatus) VALUES
+(7001, 5001, 850.00, ‘UPI (Gpay)’, ‘Successful’),
+(7002, 5002, 620.00, ‘Card’, ‘Pending’),
+(7003, 5003, 910.00, ‘Cash on Delivery’, ‘Successful’),
+(7004, 5004, 740.00, ‘UPI (PhonePe)’, ‘Successful’),
+(7005, 5005, 560.00, ‘Wallet (Paytm)’, ‘Successful’),
+(7006, 5006, 690.00, ‘Wallet (Paytm)’, ‘Successful’),
+(7007, 5007, 480.00, ‘Cash on Delivery’, ‘Successful’),
+(7008, 5008, 760.00, ‘Card’, ‘Pending’),
+(7009, 5009, 930.00, ‘UPI (Gpay)’, ‘Successful’),
+(7010, 5010, 860.00, ‘Wallet (Paytm)’, ‘Successful’);
+
+Here The Analysis Queires:-
+
+
+Query: Count of Orders per User
+
+SELECT u.Name, COUNT(o.OrderID) AS total_orders
+FROM users u
+JOIN orders o ON u.UserID = o.UserID
+GROUP BY u.UserID;
+
+Query: Total Amount Spent by Each User
+
+SELECT u.Name, SUM(o.Amount) AS total_spent
+FROM users u
+JOIN orders o ON u.UserID = o.UserID
+GROUP BY u.UserID;
+
+Query: List Restaurants by Rating (Descending)
+
+SELECT Name, Rating
+FROM restaurants
+ORDER BY Rating DESC;
+
+Query: Total Revenue per Restaurant
+
+SELECT r.Name, SUM(o.Amount) AS revenue
+FROM orders o
+JOIN restaurants r ON o.RestaurantID = r.RestaurantID
+GROUP BY r.RestaurantID;
+
+Query: Count of Orders by Status
+
+SELECT Status, COUNT(*) AS total_orders
+FROM orders
+GROUP BY Status;
+
+Query: Payment Summary by Status
+
+SELECT PaymentStatus, COUNT(*) AS count, SUM(Amount) AS total
+FROM payments
+GROUP BY PaymentStatus;
+
+Query: Payment Summary by Payment Method
+
+SELECT PaymentMethod, COUNT(*) AS total_payments, SUM(Amount) AS total_amount
+FROM payments
+GROUP BY PaymentMethod;
+
+Query: Average Delivery Time per Delivery Person
+
+SELECT DeliveryPerson, AVG(SUBSTRING_INDEX(EstimatedTime, ' ', 1)+0) AS avg_time_mins
+FROM delivery
+GROUP BY DeliveryPerson;
+
+Query: Count of Deliveries by Status
+
+SELECT Status, COUNT(*) AS total_deliveries
+FROM delivery
+GROUP BY Status;
+
+Query: Average Menu Price per Restaurant
+
+SELECT r.Name, AVG(m.price) AS avg_price
+FROM menu m
+JOIN restaurants r ON m.restaurant_id = r.RestaurantID
+GROUP BY r.RestaurantID;
+
+Query: Top 5 Most Expensive Menu Items
+
+SELECT item_name, price 
+FROM menu 
+ORDER BY price DESC 
+LIMIT 5;
